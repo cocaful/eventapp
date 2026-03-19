@@ -1,51 +1,32 @@
-# Event Explorer
+# Kvíz Středozemě
 
-Full-stack application that aggregates cultural events in the area. The app currently ingests data from:
+Jednoduchá kvízová aplikace na téma Pán prstenů a dílo J.R.R. Tolkiena. Otázky i vysvětlení generuje AI (Claude API).
 
-- Štramberk city events calendar
-- Kopřivnice city events calendar
-- KINO Kopřivnice film program
-- KDK Kopřivnice cultural programme
-- Ženklava municipal events
+## Funkce
 
-## Project layout
+- AI generované kvízové otázky s 4 možnostmi
+- Vysvětlení ke každé odpovědi s kontextem z Tolkienova díla
+- Textové pole pro upřesnění tématu (Silmarillion, Elfové, Bitvy...)
+- 4 úrovně obtížnosti
+- Nápovědy k otázkám
+- Sledování skóre
 
-- `backend/` — Node.js (Express) API with SQLite storage and scraping logic.
-- `frontend/` — React + Vite single-page app that lists events with filtering and date pickers.
-
-## Getting started
-
-### Backend
+## Spuštění
 
 ```bash
-cd backend
-npm install
-npm run dev # starts http://localhost:4000
+# 1. Naklonuj repo a nastav API klíč
+cp .env.example .env
+# Uprav .env a vlož svůj Anthropic API klíč
+
+# 2. Spusť PHP server
+cd public
+php -S localhost:8000
+
+# 3. Otevři v prohlížeči
+# http://localhost:8000
 ```
 
-The backend stores data in `backend/data/events.db`. The first start triggers a scrape of city calendars. You can refresh data manually via:
+## Požadavky
 
-```bash
-curl -X POST http://localhost:4000/api/events/scrape/stramberk
-curl -X POST http://localhost:4000/api/events/scrape/koprivnice
-curl -X POST http://localhost:4000/api/events/scrape/kino-koprivnice
-curl -X POST http://localhost:4000/api/events/scrape/kdk-program
-curl -X POST http://localhost:4000/api/events/scrape/zenklava
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev # starts http://localhost:5173
-```
-
-During development the Vite dev server proxies `/api` requests to the backend. In production you can set `VITE_API_BASE_URL` to point at the API instance.
-
-## Next steps
-
-- Add additional data sources (Facebook events, AI search).
-- Backfill automated tests around scraping, aggregation, and category assignment.
-- Iterate on responsive UI polish (e.g. detail toggles, card layouts).
-- Wire up scheduled cron-based scraping so the dataset stays fresh automatically.
+- PHP 8.1+ s curl rozšířením
+- Anthropic API klíč (https://console.anthropic.com)
