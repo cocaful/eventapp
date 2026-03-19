@@ -1,6 +1,6 @@
 # Kvíz Středozemě
 
-Jednoduchá kvízová aplikace na téma Pán prstenů a dílo J.R.R. Tolkiena. Otázky i vysvětlení generuje AI (Claude API).
+Jednoduchá kvízová aplikace na téma Pán prstenů a dílo J.R.R. Tolkiena. Otázky i vysvětlení generuje AI (Google Gemini — zdarma).
 
 ## Funkce
 
@@ -14,9 +14,9 @@ Jednoduchá kvízová aplikace na téma Pán prstenů a dílo J.R.R. Tolkiena. O
 ## Spuštění
 
 ```bash
-# 1. Naklonuj repo a nastav API klíč
+# 1. Získej zdarma Gemini API klíč na https://aistudio.google.com/apikey
 cp .env.example .env
-# Uprav .env a vlož svůj Anthropic API klíč
+# Uprav .env a vlož svůj Gemini API klíč
 
 # 2. Spusť PHP server
 cd public
@@ -29,4 +29,4 @@ php -S localhost:8000
 ## Požadavky
 
 - PHP 8.1+ s curl rozšířením
-- Anthropic API klíč (https://console.anthropic.com)
+- Google Gemini API klíč (zdarma na https://aistudio.google.com/apikey)

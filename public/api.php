@@ -29,11 +29,11 @@ if (file_exists($envFile)) {
     }
 }
 
-$apiKey = $_ENV['ANTHROPIC_API_KEY'] ?? getenv('ANTHROPIC_API_KEY') ?: '';
+$apiKey = $_ENV['GEMINI_API_KEY'] ?? getenv('GEMINI_API_KEY') ?: '';
 
 if (empty($apiKey)) {
     http_response_code(500);
-    echo json_encode(['error' => 'ANTHROPIC_API_KEY is not configured. Create a .env file with your key.']);
+    echo json_encode(['error' => 'GEMINI_API_KEY is not configured. Create a .env file with your key. Get one free at https://aistudio.google.com/apikey']);
     exit;
 }
 
@@ -77,15 +77,14 @@ Pravidla:
 - Nápověda by měla pomoci, ale neprozradit odpověď
 PROMPT;
 
-    $response = callClaude($apiKey, $prompt);
+    $response = callGemini($apiKey, $prompt);
     if (isset($response['error'])) {
         http_response_code(500);
         echo json_encode($response);
         exit;
     }
 
-    $text = $response['content'][0]['text'] ?? '';
-    // Extract JSON from response
+    $text = extractGeminiText($response);
     if (preg_match('/\{[\s\S]*\}/', $text, $matches)) {
         $quiz = json_decode($matches[0], true);
         if ($quiz && isset($quiz['question'], $quiz['answers'], $quiz['correct'])) {
@@ -125,14 +124,14 @@ Odpověz POUZE validním JSON:
 }
 PROMPT;
 
-    $response = callClaude($apiKey, $prompt);
+    $response = callGemini($apiKey, $prompt);
     if (isset($response['error'])) {
         http_response_code(500);
         echo json_encode($response);
         exit;
     }
 
-    $text = $response['content'][0]['text'] ?? '';
+    $text = extractGeminiText($response);
     if (preg_match('/\{[\s\S]*\}/', $text, $matches)) {
         $data = json_decode($matches[0], true);
         if ($data) {
@@ -148,24 +147,30 @@ PROMPT;
     echo json_encode(['error' => 'Unknown action. Use "generate" or "explain".']);
 }
 
-function callClaude(string $apiKey, string $prompt): array
+function callGemini(string $apiKey, string $prompt): array
 {
-    $ch = curl_init('https://api.anthropic.com/v1/messages');
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' . urlencode($apiKey);
+
     $payload = json_encode([
-        'model' => 'claude-sonnet-4-20250514',
-        'max_tokens' => 1024,
-        'messages' => [
-            ['role' => 'user', 'content' => $prompt]
+        'contents' => [
+            [
+                'parts' => [
+                    ['text' => $prompt]
+                ]
+            ]
+        ],
+        'generationConfig' => [
+            'temperature' => 0.8,
+            'maxOutputTokens' => 1024,
         ]
     ]);
 
+    $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => $payload,
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
-            'x-api-key: ' . $apiKey,
-            'anthropic-version: 2023-06-01',
         ],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 30,
@@ -181,8 +186,15 @@ function callClaude(string $apiKey, string $prompt): array
     }
 
     if ($httpCode !== 200) {
-        return ['error' => "API error (HTTP {$httpCode})", 'details' => json_decode($result, true)];
+        $decoded = json_decode($result, true);
+        $msg = $decoded['error']['message'] ?? "HTTP {$httpCode}";
+        return ['error' => "Gemini API error: {$msg}"];
     }
 
     return json_decode($result, true) ?: ['error' => 'Invalid API response'];
+}
+
+function extractGeminiText(array $response): string
+{
+    return $response['candidates'][0]['content']['parts'][0]['text'] ?? '';
 }
